@@ -70,3 +70,8 @@ POI 搜索 2.0 可返回营业时间、评分和 POI 人均消费参考，字段
 - [Open-Meteo](https://github.com/open-meteo/open-meteo)：天气 API 与数据服务。公共 API 免费使用范围为非商业用途；商业使用需联系服务方，展示数据需遵循 CC BY 4.0 署名要求。
 
 本目录不包含高德密钥或酒店供应商凭证；默认以本地演示数据运行。
+
+## Vercel 预览
+
+Vercel 项目 `xingji-github-preview` 已连接到本仓库。`main` 是生产分支；`codex/preview` 上的更新用于生成非生产预览，不会发布到生产环境。
+
