@@ -369,7 +369,7 @@
             <button class="map-recenter" id="recenter" type="button" aria-label="回到路线中心"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.2" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2" fill="currentColor"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
             <div class="map-label" id="mapLabel">路线示意 · 非导航地图</div>
           </div>
-          <div class="weather-row"><span class="weather-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="currentColor" opacity=".85"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="weather-main"><strong id="weatherDesc">晴间多云 · 适合户外</strong><small id="weatherMeta">降水概率 10%　|　风力 2 级</small></div><div class="weather-temp"><span id="weatherTemp">24°</span><small id="weatherFeel">演示天气</small><a id="weatherAttribution" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Open-Meteo · CC BY 4.0</a></div></div>
+          <div class="weather-row"><span class="weather-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="currentColor" opacity=".85"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="weather-main"><strong id="weatherDesc">晴间多云 · 适合户外</strong><small id="weatherMeta">降水概率 10%　|　风力 2 级</small></div><div class="weather-temp"><span id="weatherTemp">24°</span><small id="weatherFeel">演示天气</small><a id="weatherAttribution" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Open-Meteo 天气 · GeoNames 地理编码 · CC BY 4.0</a></div></div>
           <div class="map-footer"><div class="route-caption"><strong id="transportHeadline">步行串联 · 轻松看湖</strong><span id="transportSub">约 6.8 公里　·　步行 1 小时 35 分</span></div><div class="transport-tabs" role="group" aria-label="出行方式"><button type="button" data-transport="walk" class="active"><span>步行</span><small>¥80 · 95分</small></button><button type="button" data-transport="transit"><span>公共交通</span><small>¥112 · 55分</small></button><button type="button" data-transport="taxi"><span>打车</span><small>¥260 · 28分</small></button></div></div>
         </article>
       </section>
@@ -540,7 +540,7 @@
       }
       function save() { localStorage.setItem(storageKey, JSON.stringify({checked:[...checked],checkinTimes,notes,favorites:[...favorites],destination:$('#destination').value,city:tripReady?state.city:(saved.city||''),trip:tripReady?state.trip:(saved.trip||null),hasPlannedTrip:tripReady,pace:state.pace,startDate:$('#startDate').value,endDate:$('#endDate').value,hotelName:$('#hotelName').textContent,hotelPrice:state.hotelIndex<0?Number($('#hotelPrice').textContent.replace(/\D/g,'')):state.hotels[state.hotelIndex]?.price,hotelIndex:state.hotelIndex,replanOffset:state.replanOffset,hotelBudget:Number($('#hotelBudget').value)||0,dailyBudget:Number($('#dailyBudget').value)||0,localTransportBudget:Number($('#localTransportBudget').value)||0})); }
       function toast(message) { const el=$('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2500); }
-      function amapSetupMessage() { return '<strong>高德地图与景点服务尚未配置</strong> · 四个演示城市会尝试用 Open-Meteo 查询天气；演示景点、路线和地图仍不是实时数据。Open-Meteo 公共 API 仅限非商业使用。需要真实 POI、路线和地图时，再申请 Key 并配置 Vercel 环境变量 <code>AMAP_WEB_SERVICE_KEY</code>、<code>AMAP_JS_API_KEY</code>、<code>AMAP_SECURITY_JS_CODE</code>。<a href="https://lbs.amap.com/api/webservice/create-project-and-key" target="_blank" rel="noopener noreferrer">Web 服务 Key 申请说明</a> · <a href="https://lbs.amap.com/api/javascript-api-v2/prerequisites" target="_blank" rel="noopener noreferrer">JS API Key 与安全密钥说明</a>'; }
+      function amapSetupMessage() { return '<strong>高德地图与景点服务尚未配置</strong> · 中国城市天气会尝试用 Open-Meteo 查询；演示景点、路线和地图仍不是实时数据。Open-Meteo 公共 API 仅限非商业使用。需要真实 POI、路线和地图时，再申请 Key 并配置 Vercel 环境变量 <code>AMAP_WEB_SERVICE_KEY</code>、<code>AMAP_JS_API_KEY</code>、<code>AMAP_SECURITY_JS_CODE</code>。<a href="https://lbs.amap.com/api/webservice/create-project-and-key" target="_blank" rel="noopener noreferrer">Web 服务 Key 申请说明</a> · <a href="https://lbs.amap.com/api/javascript-api-v2/prerequisites" target="_blank" rel="noopener noreferrer">JS API Key 与安全密钥说明</a>'; }
       function allSpots() { return state.trip.spots.map((s,i)=>({...s,day:Number.isInteger(s.day)?s.day:(i<3?0:1),index:i})); }
       function keyFor(spot) { return `${state.city}:${state.trip.planId||$('#startDate').value}:${spot.id||spot.index}`; }
       function formatCheckin(value) { const date=new Date(value);return /^\d{4}-/.test(value)&&!Number.isNaN(date.valueOf())?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date):value; }
@@ -604,9 +604,9 @@
         $('#weatherTemp').textContent=forecast?`${forecast.nighttemp||'--'}° / ${forecast.daytemp||'--'}°`:state.trip.temp||'--°';
         const weatherTimeLabel=state.trip.weatherSource==='open-meteo'?'天气时点':'天气报告';
         $('#weatherMeta').textContent=forecast?`${weatherTimeLabel} ${state.trip.weatherReportTime||'时间未知'}　|　${forecast.daywind||''} ${forecast.daypower||''}`.trim():state.trip.meta||'出发前请查看当地天气';
-        $('#weatherFeel').textContent=state.trip.provider==='unavailable'?'天气待查询':state.trip.weatherSource==='open-meteo'?'Open-Meteo天气':state.trip.provider==='amap'?'高德天气':'演示天气';
+        $('#weatherFeel').textContent=state.trip.weatherSource==='open-meteo'?'Open-Meteo城市天气':state.trip.provider==='unavailable'?'天气待查询':state.trip.provider==='amap'?'高德天气':'演示天气';
         $('#weatherAttribution').hidden=state.trip.weatherSource!=='open-meteo';
-        $('#refreshData').title=state.trip.provider==='demo'?'刷新 Open-Meteo 天气；路线和地图仍为演示数据':'刷新路线和天气';
+        $('#refreshData').title=state.trip.provider==='demo'?'刷新 Open-Meteo 天气；路线和地图仍为演示数据':state.trip.provider==='unavailable'?'刷新城市天气；景点、路线和地图仍待接入':'刷新路线和天气';
         $('#hotelModalSub').textContent=`${state.city} · ${fmtDate($('#startDate').value,{month:'long',day:'numeric'})} 入住 · ${tripNights()} 晚`;
         $('#hotelHeading').textContent=state.trip.provider==='unavailable'?'住宿服务待接入':'附近住宿';
         if(state.trip.provider==='amap'||state.trip.provider==='unavailable'){
@@ -914,7 +914,8 @@
         trip.weatherRefreshAttemptAt=new Date().toISOString();
         weatherRefreshPromise=(async()=>{
           try{
-            const weatherUrl=trip.provider==='demo'&&Array.isArray(trip.coordinates)?`/api/weather?city=${encodeURIComponent(state.city)}`:trip.adcode?`/api/weather?adcode=${encodeURIComponent(trip.adcode)}`:'';
+            const cityWeather=(trip.provider==='demo'&&Array.isArray(trip.coordinates))||(trip.provider==='unavailable'&&trip.weatherCity);
+            const weatherUrl=cityWeather?`/api/weather?city=${encodeURIComponent(trip.weatherCity||state.city)}`:trip.adcode?`/api/weather?adcode=${encodeURIComponent(trip.adcode)}`:'';
             if(!weatherUrl)throw new Error('当前目的地没有可用的天气坐标');
             const response=await fetch(weatherUrl),data=await response.json().catch(()=>({}));
             if(!response.ok)throw new Error(data.error?.message||'天气刷新暂不可用');
@@ -936,9 +937,14 @@
         if(!Array.isArray(trip.coordinates))return;
         void refreshWeatherData(trip).then(result=>{if(state.trip===trip){render();if(!result.updated)updateFreshness();}});
       }
+      function startCityWeatherRefresh(trip) {
+        if(!trip.weatherCity)return;
+        void refreshWeatherData(trip).then(result=>{if(state.trip===trip){render();if(!result.updated)updateFreshness();}});
+      }
       async function maybeAutoRefreshWeather() {
         const hasDemoWeather=state.trip.provider==='demo'&&Array.isArray(state.trip.coordinates);
-        if(document.visibilityState==='hidden'||(state.trip.provider!=='amap'&&!hasDemoWeather)||(!state.trip.adcode&&!hasDemoWeather)||weatherRefreshPromise)return;
+        const hasCityWeather=state.trip.provider==='unavailable'&&Boolean(state.trip.weatherCity);
+        if(document.visibilityState==='hidden'||(state.trip.provider!=='amap'&&!hasDemoWeather&&!hasCityWeather)||(!state.trip.adcode&&!hasDemoWeather&&!hasCityWeather)||weatherRefreshPromise)return;
         const trip=state.trip,lastValue=trip.weatherRefreshAttemptAt||trip.weatherFetchedAt||'';
         const last=Date.parse(lastValue);
         if(Number.isFinite(last)&&Date.now()-last<WEATHER_AUTO_REFRESH_MS)return;
@@ -949,6 +955,11 @@
           const button=$('#refreshData'),trip=state.trip;button.disabled=true;button.textContent='…';
           const weather=await refreshWeatherData(trip);button.disabled=false;button.textContent='↻';
           if(state.trip!==trip)return;render();toast(weather.updated?'天气已更新；景点、路线和地图仍为演示数据':`天气未更新：${weather.error||'请稍后重试'}`);return;
+        }
+        if(state.trip.provider==='unavailable'&&state.trip.weatherCity){
+          const button=$('#refreshData'),trip=state.trip;button.disabled=true;button.textContent='…';
+          const weather=await refreshWeatherData(trip);button.disabled=false;button.textContent='↻';
+          if(state.trip!==trip)return;render();toast(weather.updated?'天气已更新；景点、路线和地图服务仍待接入':`天气未更新：${weather.error||'请稍后重试'}`);return;
         }
         if(state.trip.provider!=='amap'){toast('当前没有可刷新的实时服务。');return;}
         const button=$('#refreshData'),trip=state.trip;button.disabled=true;button.textContent='…';
@@ -1186,11 +1197,11 @@
           }else{
             const error=await response.json().catch(()=>({}));
             if(known){state.city=known;state.trip=buildDemoTrip(known,requestedDays,startValue);state.hotelIndex=-1;startDemoWeatherRefresh(state.trip);$('#providerNotice').lastElementChild.innerHTML=error.error?.code==='provider_not_configured'?amapSetupMessage():'<strong>当前显示演示行程</strong> · 景点、路线、地图和价格为演示数据；天气会尝试从 Open-Meteo 获取。';}
-            else {state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',title:`${city}，等待接入景点数据`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};$('#providerNotice').lastElementChild.innerHTML=error.error?.code==='provider_not_configured'?amapSetupMessage():`<strong>无法生成 ${esc(city)} 的真实行程</strong> · ${esc(error.error?.message||'地图服务暂时不可用，请稍后重试。')}`;}
+            else {state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',weatherCity:city,title:`${city}，等待接入景点数据`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};startCityWeatherRefresh(state.trip);$('#providerNotice').lastElementChild.innerHTML=error.error?.code==='provider_not_configured'?amapSetupMessage():`<strong>无法生成 ${esc(city)} 的真实行程</strong> · ${esc(error.error?.message||'地图服务暂时不可用，请稍后重试。')}`;}
           }
         }catch(error){
           if(known){state.city=known;state.trip=buildDemoTrip(known,requestedDays,startValue);state.hotelIndex=-1;startDemoWeatherRefresh(state.trip);$('#providerNotice').lastElementChild.innerHTML='<strong>当前显示演示行程</strong> · 景点、路线、地图和价格为演示数据；天气会尝试从 Open-Meteo 获取。';}
-          else{state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',title:`${city}，暂时无法获取景点`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};$('#providerNotice').lastElementChild.innerHTML=`<strong>暂时无法生成 ${esc(city)} 的行程</strong> · ${(error.message||'请检查高德数据服务配置。')}`;}
+          else{state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',weatherCity:city,title:`${city}，暂时无法获取景点`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};startCityWeatherRefresh(state.trip);$('#providerNotice').lastElementChild.innerHTML=`<strong>暂时无法生成 ${esc(city)} 的行程</strong> · ${(error.message||'请检查高德数据服务配置。')}`;}
         }
         state.day=0;
         state.replanOffset=0;

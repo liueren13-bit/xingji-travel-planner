@@ -3,6 +3,7 @@
 const { amap, fail, getParams, handleError, json } = require('../lib/amap');
 
 const cache = new Map();
+const geocodeCache = new Map();
 const openMeteoCities = new Map([
   ['杭州', [30.2741, 120.1551]], ['上海', [31.2304, 121.4737]],
   ['北京', [39.9042, 116.4074]], ['成都', [30.5728, 104.0668]]
@@ -36,6 +37,27 @@ function cachedJson(res, body) {
   res.end(JSON.stringify(body));
 }
 
+async function geocodeOpenMeteoCity(city) {
+  const key = city.trim().replace(/\s+/g, ' ').toLocaleLowerCase('zh-CN');
+  const cached = geocodeCache.get(key);
+  if (cached && Date.now() - cached.cachedAt < 24 * 60 * 60 * 1000) return cached.location;
+
+  const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+  url.search = new URLSearchParams({ name: city, count: '3', language: 'zh', countryCode: 'CN' }).toString();
+  const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error('Weather geocoding provider returned HTTP ' + response.status);
+  const payload = await response.json();
+  const candidates = Array.isArray(payload.results) ? payload.results : [];
+  const result = candidates.find(item => String(item.country_code || '').toUpperCase() === 'CN') || null;
+  if (!result) return null;
+
+  const location = { latitude: Number(result.latitude), longitude: Number(result.longitude) };
+  if (!Number.isFinite(location.latitude) || !Number.isFinite(location.longitude)) return null;
+  geocodeCache.set(key, { location, cachedAt: Date.now() });
+  if (geocodeCache.size > 250) geocodeCache.delete(geocodeCache.keys().next().value);
+  return location;
+}
+
 async function openMeteoWeather(latitude, longitude, res) {
   // Round to city-level precision so requests can be safely shared and cached.
   const lat = Number(latitude).toFixed(3);
@@ -65,7 +87,7 @@ async function openMeteoWeather(latitude, longitude, res) {
   const daily = payload.daily;
   const body = {
     source: 'open-meteo',
-    attribution: 'Weather data by Open-Meteo.com, licensed under CC BY 4.0',
+    attribution: 'Weather data by Open-Meteo.com, licensed under CC BY 4.0; location data based on GeoNames',
     fetchedAt,
     reportTime: current.time || null,
     live: {
@@ -97,14 +119,17 @@ module.exports = async function weather(req, res) {
   }
   const city = getParams(req).get('adcode') || '';
   const params = getParams(req);
-  const demoCity = params.get('city') || '';
+  const demoCity = (params.get('city') || '').trim().slice(0, 60);
   if (demoCity) {
-    const coordinates = openMeteoCities.get(demoCity);
-    if (!coordinates) return fail(res, 400, 'unsupported_demo_city', '无 Key 天气只支持杭州、上海、北京和成都演示行程。');
-    try { return await openMeteoWeather(coordinates[0], coordinates[1], res); }
+    if (demoCity.length < 2) return fail(res, 400, 'invalid_city', '请提供至少两个字符的中国城市或地区名称。');
+    try {
+      const coordinates = openMeteoCities.get(demoCity) || await geocodeOpenMeteoCity(demoCity);
+      if (!coordinates) return fail(res, 404, 'location_not_found', '暂未找到这个中国城市或地区的天气位置，请尝试输入城市名。');
+      return await openMeteoWeather(coordinates[0] ?? coordinates.latitude, coordinates[1] ?? coordinates.longitude, res);
+    }
     catch { return fail(res, 502, 'weather_provider_unavailable', '天气服务暂时不可用，请稍后重试。'); }
   }
-  if (!/^\d{6}$/.test(city)) return fail(res, 400, 'invalid_adcode', '请提供六位行政区划 adcode，或杭州、上海、北京、成都中的一个演示城市。');
+  if (!/^\d{6}$/.test(city)) return fail(res, 400, 'invalid_adcode', '请提供六位行政区划 adcode，或中国城市名称。');
   try {
     const data = await amap('/v3/weather/weatherInfo', { city, extensions: 'all' });
     const live = (data.lives || [])[0] || null;
