@@ -1,0 +1,9 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/_AMapService/(.*)",
+      "destination": "/api/amap-proxy?path=$1"
+    }
+  ]
+}
