@@ -1,5 +1,12 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "git": {
+    "deploymentEnabled": {
+      "main": false,
+      "codex/preview": true
+    }
+  },
   "rewrites": [
     {
       "source": "/_AMapService/(.*)",
@@ -7,3 +14,4 @@
     }
   ]
 }
+
