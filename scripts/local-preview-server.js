@@ -1,19 +1,21 @@
+'use strict';
+
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const root = __dirname;
+const root = path.resolve(__dirname, '..');
 const port = Number(process.env.PORT || 4173);
-const contentTypes = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const contentTypes = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8' };
 const api = {
-  '/api/amap-proxy': require('./api/amap-proxy'),
-  '/api/config': require('./api/config'),
-  '/api/health': require('./api/health'),
-  '/api/hotels': require('./api/hotels'),
-  '/api/places': require('./api/places'),
-  '/api/plan': require('./api/plan'),
-  '/api/route': require('./api/route'),
-  '/api/weather': require('./api/weather')
+  '/api/amap-proxy': require('../api/amap-proxy'),
+  '/api/config': require('../api/config'),
+  '/api/health': require('../api/health'),
+  '/api/hotels': require('../api/hotels'),
+  '/api/places': require('../api/places'),
+  '/api/plan': require('../api/plan'),
+  '/api/route': require('../api/route'),
+  '/api/weather': require('../api/weather')
 };
 
 http.createServer((req, res) => {

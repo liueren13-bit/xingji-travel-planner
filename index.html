@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f5f7f6" />
     <meta name="description" content="行迹，按你的节奏规划每一段旅程。" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="行迹" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>行迹 · 旅行计划</title>
     <style>
       :root {
@@ -145,6 +151,8 @@
       .weather-main small { display: block; margin-top: 3px; font-size: 10px; color: #8b9690; }
       .weather-temp { text-align: right; font-size: 19px; font-weight: 600; letter-spacing: -.04em; color: #385347; }
       .weather-temp small { display: block; font-size: 10px; font-weight: 450; letter-spacing: 0; color: #89948e; margin-top: 1px; }
+      #weatherAttribution { display: block; margin-top: 2px; color: #617a6c; font-size: 9px; line-height: 1.3; text-decoration: underline; text-underline-offset: 2px; }
+      #weatherAttribution[hidden] { display: none; }
       .map-footer { padding: 14px 20px 17px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
       .route-caption { min-width: 0; }
       .route-caption strong { display: block; font-size: 11px; font-weight: 650; }
@@ -190,7 +198,8 @@
       .hotel-price small { display: block; color: #929c96; font-size: 9px; margin-top: 3px; }
       .outline-btn { flex: 0 0 auto; cursor: pointer; padding: 9px 12px; border: 1px solid #dae5de; color: #315a47; border-radius: 8px; background: white; font-size: 11px; font-weight: 650; }
       .outline-btn:hover { background: #f5f9f6; }
-      .trip-footer { display: flex; justify-content: space-between; align-items: center; padding: 15px 2px 0; color: #8a9690; font-size: 10px; }
+      .trip-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; padding: 15px 2px 0; color: #8a9690; font-size: 10px; }
+      .trip-footer-actions { display: flex; align-items: center; gap: 12px; }
       .trip-footer button { background: transparent; border: 0; cursor: pointer; color: #597567; font-size: 10px; }
       .toast { position: fixed; left: 50%; bottom: 25px; z-index: 20; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: #1f4336; color: white; padding: 11px 16px; border-radius: 9px; box-shadow: 0 10px 28px #17362935; font-size: 12px; transition: opacity .22s, transform .22s; max-width: min(90vw, 500px); text-align: center; }
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -203,6 +212,8 @@
       .close-btn { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: #f3f6f4; cursor: pointer; color: #64746b; }
       .hotel-search { display: flex; gap: 8px; margin: 18px 0 13px; }
       .hotel-search input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #e1e8e3; border-radius: 8px; background: #fbfcfb; }
+      .booking-search-link { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0 0 13px; padding: 10px 12px; border: 1px solid #d8e8dc; border-radius: 8px; background: #f2f7f3; color: #2d6549; font-size: 11px; font-weight: 650; text-decoration: none; }
+      .booking-search-link:hover { border-color: #a9cbb5; background: #ebf4ed; }
       .hotel-list { display: grid; gap: 8px; max-height: 340px; overflow: auto; }
       .hotel-option { width: 100%; text-align: left; display: grid; grid-template-columns: 55px 1fr auto; gap: 11px; align-items: center; background: white; padding: 10px; border: 1px solid #e9eeeb; border-radius: 10px; cursor: pointer; }
       .hotel-option:hover { border-color: #bed3c6; background: #f9fbfa; }
@@ -308,7 +319,7 @@
     <main class="shell page">
       <section class="intro">
         <div><h1 id="tripHeading">杭州，去湖边慢一点</h1><p id="tripSubheading">周末的两天一夜，留一点空白给自己。</p></div>
-        <div class="live-clock" title="页面时间每秒刷新"><span class="live-dot"></span><span>本地时间</span><time id="clock">--:--:--</time></div>
+        <div class="live-clock" title="中国标准时间，每秒刷新"><span class="live-dot"></span><span>中国时间</span><time id="clock">--:--:--</time></div>
       </section>
 
       <form class="searchbar" id="tripForm">
@@ -329,7 +340,7 @@
           <div class="day-tabs" id="dayTabs" role="tablist" aria-label="行程日期"></div>
           <div class="day-stats" id="dayStats"></div>
           <div class="timeline" id="timeline"></div>
-          <div class="trip-footer"><span id="progressText">已完成 0 / 6 个行程点</span><button id="resetBtn" type="button">清除本地打卡记录 ↗</button></div>
+          <div class="trip-footer"><span id="progressText">已完成 0 / 6 个行程点</span><div class="trip-footer-actions"><button id="exportBtn" type="button">导出旅程记录</button><button id="resetBtn" type="button">清除本地打卡记录 ↗</button></div></div>
         </article>
 
         <article class="panel map-panel" aria-label="地图路线">
@@ -358,7 +369,7 @@
             <button class="map-recenter" id="recenter" type="button" aria-label="回到路线中心"><svg width="15" height="15" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.2" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="10" r="2" fill="currentColor"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
             <div class="map-label" id="mapLabel">路线示意 · 非导航地图</div>
           </div>
-          <div class="weather-row"><span class="weather-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="currentColor" opacity=".85"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="weather-main"><strong id="weatherDesc">晴间多云 · 适合户外</strong><small id="weatherMeta">降水概率 10%　|　风力 2 级</small></div><div class="weather-temp"><span id="weatherTemp">24°</span><small id="weatherFeel">体感舒适</small></div></div>
+          <div class="weather-row"><span class="weather-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="currentColor" opacity=".85"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><div class="weather-main"><strong id="weatherDesc">晴间多云 · 适合户外</strong><small id="weatherMeta">降水概率 10%　|　风力 2 级</small></div><div class="weather-temp"><span id="weatherTemp">24°</span><small id="weatherFeel">演示天气</small><a id="weatherAttribution" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>Open-Meteo · CC BY 4.0</a></div></div>
           <div class="map-footer"><div class="route-caption"><strong id="transportHeadline">步行串联 · 轻松看湖</strong><span id="transportSub">约 6.8 公里　·　步行 1 小时 35 分</span></div><div class="transport-tabs" role="group" aria-label="出行方式"><button type="button" data-transport="walk" class="active"><span>步行</span><small>¥80 · 95分</small></button><button type="button" data-transport="transit"><span>公共交通</span><small>¥112 · 55分</small></button><button type="button" data-transport="taxi"><span>打车</span><small>¥260 · 28分</small></button></div></div>
         </article>
       </section>
@@ -385,7 +396,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="modal-backdrop" id="hotelModal" role="dialog" aria-modal="true" aria-labelledby="hotelModalTitle">
-      <div class="modal"><div class="modal-head"><div><h2 id="hotelModalTitle">挑一家住得舒服的</h2><p id="hotelModalSub">杭州 · 10 月 24 日入住 · 1 晚</p></div><button class="close-btn" id="closeModal" type="button" aria-label="关闭">✕</button></div><div class="hotel-search"><input id="hotelQuery" placeholder="搜索酒店或片区" /><button class="primary" id="hotelQueryBtn" type="button">搜索</button></div><div class="hotel-list" id="hotelList"></div><p class="modal-note" id="hotelModalNote">演示酒店与价格仅供交互展示。正式版可接入酒店供应商库存、实时房价与预订链接。</p></div>
+      <div class="modal"><div class="modal-head"><div><h2 id="hotelModalTitle">挑一家住得舒服的</h2><p id="hotelModalSub">杭州 · 10 月 24 日入住 · 1 晚</p></div><button class="close-btn" id="closeModal" type="button" aria-label="关闭">✕</button></div><div class="hotel-search"><input id="hotelQuery" placeholder="搜索酒店或片区" /><button class="primary" id="hotelQueryBtn" type="button">搜索</button></div><a class="booking-search-link" id="bookingSearchLink" href="https://www.booking.com/" target="_blank" rel="noopener noreferrer">在 Booking.com 查询实时房价与房态 ↗</a><div class="hotel-list" id="hotelList"></div><p class="modal-note" id="hotelModalNote">演示酒店与地点参考不代表实时房价。可打开 Booking.com 查询可订房价与房态。</p></div>
     </div>
     <div class="modal-backdrop" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="noteTitle">
       <div class="modal"><div class="modal-head"><div><h2 id="noteTitle">记下这段旅途</h2><p>记录感受、实际情况或临时变化</p></div><button class="close-btn" id="closeNote" type="button" aria-label="关闭">✕</button></div><textarea id="noteText" maxlength="400" rows="5" placeholder="例如：排队比预期久，改走北门；湖边风很舒服。" style="width:100%;resize:vertical;margin-top:16px;padding:12px;border:1px solid #e1e8e3;border-radius:9px;background:#fbfcfb;font:inherit;line-height:1.6"></textarea><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="primary" id="saveNote" type="button">保存记录</button></div></div>
@@ -398,7 +409,7 @@
         check: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.7 10.2 3.4 3.4 7.3-7.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       };
       const destinationData = {
-        '杭州': { title:'杭州，去湖边慢一点', map:'杭州 · 西湖片区', weather:'晴间多云 · 适合户外', temp:'24°', meta:'降水概率 10%　|　风力 2 级', hotel:'杭州湖滨轻居酒店', hotelMeta:'距首站约 900 米　·　评分 4.7', hotelPrice:680, spots:[
+        '杭州': { title:'杭州，去湖边慢一点', map:'杭州 · 西湖片区', coordinates:[30.2741,120.1551], weather:'晴间多云 · 适合户外', temp:'24°', meta:'演示天气 · 非实时', hotel:'杭州湖滨轻居酒店', hotelMeta:'距首站约 900 米　·　评分 4.7', hotelPrice:680, spots:[
           {name:'湖滨步行街 · 湖边散步',category:'湖畔漫步',duration:75,x:224,y:297,arrive:'09:00',walk:860,fee:0,lat:'湖滨路',desc:'沿湖慢走，先把早晨留给西湖。'},
           {name:'断桥残雪 · 白堤',category:'经典风景',duration:95,x:322,y:257,arrive:'10:35',walk:1490,fee:0,lat:'白堤',desc:'从断桥上堤，避开人潮高峰。'},
           {name:'楼外楼 · 午间小憩',category:'午餐 · 杭帮菜',duration:85,x:373,y:229,arrive:'12:30',walk:630,fee:118,lat:'孤山路',desc:'安排一顿本地午餐，午后不赶场。'},
@@ -406,7 +417,7 @@
           {name:'雷峰塔 · 日落前登高',category:'文化地标',duration:80,x:336,y:365,arrive:'16:20',walk:2200,fee:40,lat:'南山路',desc:'傍晚登高，天气晴时可看湖上落日。'},
           {name:'湖滨夜景 · 自由晚餐',category:'夜游 · 自由活动',duration:90,x:222,y:317,arrive:'18:10',walk:1660,fee:95,lat:'湖滨银泰',desc:'晚餐自由选择，玩累了可提前结束。'}
         ]},
-        '上海': {title:'上海，沿着梧桐散步',map:'上海 · 黄浦与静安',weather:'晴 · 适合城市漫步',temp:'22°',meta:'降水概率 5%　|　风力 2 级',hotel:'上海梧桐里酒店',hotelMeta:'距首站约 700 米　·　评分 4.8',hotelPrice:760,spots:[
+        '上海': {title:'上海，沿着梧桐散步',map:'上海 · 黄浦与静安',coordinates:[31.2304,121.4737],weather:'晴 · 适合城市漫步',temp:'22°',meta:'演示天气 · 非实时',hotel:'上海梧桐里酒店',hotelMeta:'距首站约 700 米　·　评分 4.8',hotelPrice:760,spots:[
           {name:'武康路 · 老洋房漫步',category:'街区漫步',duration:80,x:220,y:305,arrive:'09:00',walk:900,fee:0,lat:'武康路'},
           {name:'安福路 · 咖啡时间',category:'咖啡 · 休息',duration:70,x:290,y:260,arrive:'10:40',walk:980,fee:58,lat:'安福路'},
           {name:'静安寺 · 午间参观',category:'文化地标',duration:75,x:417,y:242,arrive:'12:15',walk:1900,fee:50,lat:'南京西路'},
@@ -414,7 +425,7 @@
           {name:'外滩 · 黄昏江景',category:'滨江风景',duration:90,x:576,y:337,arrive:'16:10',walk:3100,fee:0,lat:'外滩'},
           {name:'南京东路 · 自由晚餐',category:'夜游 · 自由活动',duration:85,x:562,y:286,arrive:'18:20',walk:1600,fee:100,lat:'南京东路'}
         ]},
-        '北京': {title:'北京，逛一座城的秋天',map:'北京 · 东城片区',weather:'晴 · 空气清爽',temp:'19°',meta:'降水概率 0%　|　风力 1 级',hotel:'北京胡同庭院酒店',hotelMeta:'距首站约 1.1 公里　·　评分 4.8',hotelPrice:720,spots:[
+        '北京': {title:'北京，逛一座城的秋天',map:'北京 · 东城片区',coordinates:[39.9042,116.4074],weather:'晴 · 空气清爽',temp:'19°',meta:'演示天气 · 非实时',hotel:'北京胡同庭院酒店',hotelMeta:'距首站约 1.1 公里　·　评分 4.8',hotelPrice:720,spots:[
           {name:'景山公园 · 城市晨景',category:'城市风景',duration:65,x:381,y:238,arrive:'08:30',walk:750,fee:2,lat:'景山前街'},
           {name:'故宫 · 中轴线慢走',category:'文化地标',duration:155,x:450,y:297,arrive:'09:50',walk:2600,fee:60,lat:'故宫博物院'},
           {name:'北池子大街 · 午餐',category:'午餐 · 京味小馆',duration:80,x:512,y:348,arrive:'12:35',walk:1200,fee:105,lat:'东华门'},
@@ -422,7 +433,7 @@
           {name:'什刹海 · 咖啡与休息',category:'茶歇 · 休息',duration:100,x:265,y:181,arrive:'16:20',walk:1500,fee:66,lat:'什刹海'},
           {name:'鼓楼 · 傍晚自由活动',category:'城市地标',duration:70,x:290,y:240,arrive:'18:20',walk:950,fee:20,lat:'鼓楼东大街'}
         ]},
-        '成都': {title:'成都，把时间交给巷子',map:'成都 · 锦江与青羊',weather:'多云 · 适合街巷游逛',temp:'21°',meta:'降水概率 20%　|　风力 1 级',hotel:'成都宽窄巷子居所',hotelMeta:'距首站约 600 米　·　评分 4.7',hotelPrice:590,spots:[
+        '成都': {title:'成都，把时间交给巷子',map:'成都 · 锦江与青羊',coordinates:[30.5728,104.0668],weather:'多云 · 适合街巷游逛',temp:'21°',meta:'演示天气 · 非实时',hotel:'成都宽窄巷子居所',hotelMeta:'距首站约 600 米　·　评分 4.7',hotelPrice:590,spots:[
           {name:'人民公园 · 喝一碗盖碗茶',category:'公园 · 茶歇',duration:90,x:254,y:294,arrive:'09:00',walk:700,fee:35,lat:'人民公园'},
           {name:'宽窄巷子 · 巷陌慢行',category:'街巷漫步',duration:85,x:331,y:244,arrive:'10:45',walk:1000,fee:0,lat:'宽巷子'},
           {name:'奎星楼街 · 午餐',category:'午餐 · 川味小馆',duration:95,x:386,y:280,arrive:'12:25',walk:650,fee:95,lat:'奎星楼街'},
@@ -431,6 +442,40 @@
           {name:'九眼桥 · 夜景自由行',category:'夜景 · 自由活动',duration:75,x:564,y:345,arrive:'19:00',walk:1600,fee:70,lat:'九眼桥'}
         ]}
       };
+      function scheduleDemoSpots(sourceSpots, dayCount, pace, transport, startDate) {
+        const comfort=pace==='easy', candidates=sourceSpots.map((spot,index)=>({...spot,index,breakAfterMinutes:0})), spots=[], days=[];
+        let cursor=0;
+        for(let day=0;day<dayCount;day++){
+          const remainingDays=dayCount-day,remaining=candidates.length-cursor;
+          const target=Math.min(comfort?3:8,Math.ceil(remaining/remainingDays));
+          const daySpots=[];let minute=comfort?9*60:7*60,walkMeters=0,outdoorMinutes=0;
+          while(cursor<candidates.length&&daySpots.length<target){
+            const spot=candidates[cursor],previous=daySpots.at(-1);
+            const distance=previous?estimatedLegDistanceMeters(previous,spot):0;
+            const travel=previous?estimatedLegMinutes(previous,spot,transport):0;
+            const transferWalk=transport==='walk'?distance:transport==='transit'?Math.min(distance,Math.max(250,distance*.3)):previous?250:0;
+            const text=`${spot.category||''} ${spot.name||''}`,large=/博物馆|景区|风景名胜|公园|园林|山岳|古镇|湖/.test(text);
+            const internalWalk=comfort?(large?900:550):(large?1400:850);
+            const duration=comfort?Number(spot.duration)||60:Math.round((Number(spot.duration)||60)*.76);
+            const lunch=comfort&&daySpots.length===2?60:0;
+            const nextSteps=Math.round((walkMeters+transferWalk+internalWalk)*1.3);
+            const nextOutdoor=outdoorMinutes+travel+duration;
+            if(comfort&&daySpots.length&&(nextSteps>9000||nextOutdoor>7*60))break;
+            if(lunch&&previous){previous.breakAfterMinutes=lunch;minute+=lunch;}
+            minute+=travel;
+            spot.day=day;spot.arrive=clockAt(minute);spot.baseArrive=spot.arrive;spot.baseTravelMinutes=travel;spot.plannedWaitBeforeMinutes=0;spot.estimatedInternalWalkMeters=internalWalk;
+            minute+=duration;walkMeters+=transferWalk+internalWalk;outdoorMinutes=nextOutdoor;daySpots.push(spot);spots.push(spot);cursor++;
+          }
+          days.push({date:addDays(startDate,day),index:day,spots:daySpots,estimatedWalkMeters:walkMeters,estimatedSteps:Math.round(walkMeters*1.3),estimatedOutdoorMinutes:outdoorMinutes,freeTimeMinutes:comfort?Math.max(0,7*60-outdoorMinutes):0,pace});
+        }
+        return {spots,days};
+      }
+      function buildDemoTrip(city, dayCount, startDate) {
+        const source=destinationData[city],scheduled=scheduleDemoSpots(source.spots,dayCount,state.pace,state.transport,startDate);
+        let recommendedDays=1;
+        while(recommendedDays<14&&scheduleDemoSpots(source.spots,recommendedDays,state.pace,state.transport,startDate).spots.length<source.spots.length)recommendedDays++;
+        return {...JSON.parse(JSON.stringify(source)),provider:'demo',weatherSource:'demo',planId:startDate,spots:scheduled.spots,days:scheduled.days,recommendation:{candidateCount:source.spots.length,scheduledCount:scheduled.spots.length,recommendedDays}};
+      }
       const hotels = [
         {name:'杭州湖滨轻居酒店',area:'湖滨商圈 · 含早餐 · 可免费取消',score:'4.7',price:680},
         {name:'西湖边的庭院小住',area:'南山路 · 临湖露台 · 安静院落',score:'4.9',price:920},
@@ -464,15 +509,19 @@
       const $ = (s, root=document) => root.querySelector(s);
       const $$ = (s, root=document) => [...root.querySelectorAll(s)];
       const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      const dateISO = (n) => { const d = new Date(); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
-      $('#startDate').value = saved.startDate || dateISO(1);
-      $('#endDate').value = saved.endDate || dateISO(2);
+      function chinaDateISO(date=new Date()) { return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(date); }
+      function chinaClockParts(date=new Date()) { const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).formatToParts(date);return Object.fromEntries(parts.filter(part=>part.type!=='literal').map(part=>[part.type,Number(part.value)])); }
+      function chinaMinuteAt(date=new Date()) { const parts=chinaClockParts(date);return parts.hour*60+parts.minute; }
+      const dateISO = (n) => { const d = new Date(`${chinaDateISO()}T12:00:00`); d.setDate(d.getDate()+n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+      const savedDateRangeIsUsable = Boolean(saved.startDate && saved.endDate && (tripReady || (saved.startDate >= dateISO(0) && saved.endDate >= saved.startDate)));
+      $('#startDate').value = savedDateRangeIsUsable ? saved.startDate : dateISO(1);
+      $('#endDate').value = savedDateRangeIsUsable ? saved.endDate : dateISO(2);
       $('#hotelBudget').value = saved.hotelBudget ?? 500;
       $('#dailyBudget').value = saved.dailyBudget ?? 150;
       $('#localTransportBudget').value = saved.localTransportBudget ?? 80;
-      if (saved.trip && typeof saved.trip==='object' && Array.isArray(saved.trip.spots) && typeof saved.trip.title==='string') { state.city=String(saved.city||'杭州');state.trip=saved.trip;$('#destination').value=state.city; }
-      else if (saved.city && destinationData[saved.city]) { state.city = saved.city; state.trip = destinationData[saved.city]; $('#destination').value = saved.city; }
       if (saved.pace) { state.pace = saved.pace; }
+      if (saved.trip && typeof saved.trip==='object' && Array.isArray(saved.trip.spots) && typeof saved.trip.title==='string') { state.city=String(saved.city||'杭州');state.trip=saved.trip.provider?saved.trip:destinationData[state.city]?buildDemoTrip(state.city,savedDateRangeIsUsable?tripNights()+1:2,$('#startDate').value):saved.trip;$('#destination').value=state.city; }
+      else if (saved.city && destinationData[saved.city]) { state.city = saved.city; state.trip = destinationData[saved.city]; $('#destination').value = saved.city; }
       if (saved.replanOffset) state.replanOffset=saved.replanOffset;
       if (saved.hotelName) { $('#hotelName').textContent=saved.hotelName; $('#hotelPrice').textContent='¥ '+saved.hotelPrice; state.hotelIndex=saved.hotelIndex ?? 0; }
       if (!tripReady) $('#destination').value=saved.destination||'';
@@ -480,11 +529,21 @@
       function fmtDate(iso, options={month:'numeric',day:'numeric'}) { const d=new Date(`${iso}T12:00:00`); return new Intl.DateTimeFormat('zh-CN', options).format(d); }
       function addDays(iso, n) { const d=new Date(`${iso}T12:00:00`);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
       function tripNights() { return Math.max(0,Math.round((new Date($('#endDate').value+'T12:00:00')-new Date($('#startDate').value+'T12:00:00'))/86400000)); }
+      function updateBookingSearchLink(query='') {
+        const city=state.city||$('#destination').value.trim();
+        const term=query.trim();
+        const params=new URLSearchParams({ss:term?`${city} ${term}`:city});
+        const checkin=$('#startDate').value;
+        const checkout=$('#endDate').value;
+        if(checkin&&checkout&&checkout>checkin){params.set('checkin',checkin);params.set('checkout',checkout);}
+        $('#bookingSearchLink').href=`https://www.booking.com/searchresults.html?${params.toString()}`;
+      }
       function save() { localStorage.setItem(storageKey, JSON.stringify({checked:[...checked],checkinTimes,notes,favorites:[...favorites],destination:$('#destination').value,city:tripReady?state.city:(saved.city||''),trip:tripReady?state.trip:(saved.trip||null),hasPlannedTrip:tripReady,pace:state.pace,startDate:$('#startDate').value,endDate:$('#endDate').value,hotelName:$('#hotelName').textContent,hotelPrice:state.hotelIndex<0?Number($('#hotelPrice').textContent.replace(/\D/g,'')):state.hotels[state.hotelIndex]?.price,hotelIndex:state.hotelIndex,replanOffset:state.replanOffset,hotelBudget:Number($('#hotelBudget').value)||0,dailyBudget:Number($('#dailyBudget').value)||0,localTransportBudget:Number($('#localTransportBudget').value)||0})); }
       function toast(message) { const el=$('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2500); }
+      function amapSetupMessage() { return '<strong>高德地图与景点服务尚未配置</strong> · 四个演示城市会尝试用 Open-Meteo 查询天气；演示景点、路线和地图仍不是实时数据。Open-Meteo 公共 API 仅限非商业使用。需要真实 POI、路线和地图时，再申请 Key 并配置 Vercel 环境变量 <code>AMAP_WEB_SERVICE_KEY</code>、<code>AMAP_JS_API_KEY</code>、<code>AMAP_SECURITY_JS_CODE</code>。<a href="https://lbs.amap.com/api/webservice/create-project-and-key" target="_blank" rel="noopener noreferrer">Web 服务 Key 申请说明</a> · <a href="https://lbs.amap.com/api/javascript-api-v2/prerequisites" target="_blank" rel="noopener noreferrer">JS API Key 与安全密钥说明</a>'; }
       function allSpots() { return state.trip.spots.map((s,i)=>({...s,day:Number.isInteger(s.day)?s.day:(i<3?0:1),index:i})); }
       function keyFor(spot) { return `${state.city}:${state.trip.planId||$('#startDate').value}:${spot.id||spot.index}`; }
-      function formatCheckin(value) { const date=new Date(value);return /^\d{4}-/.test(value)&&!Number.isNaN(date.valueOf())?new Intl.DateTimeFormat('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date):value; }
+      function formatCheckin(value) { const date=new Date(value);return /^\d{4}-/.test(value)&&!Number.isNaN(date.valueOf())?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date):value; }
       function totals() { const spots=allSpots(); return {done:spots.filter(s=>checked.has(keyFor(s))).length,count:spots.length}; }
       function easyPlan() { return state.pace==='easy'; }
       function routeMetricFor(mode,day=state.day) { return state.trip.routeMetrics?.[`${day}:${mode}`]||null; }
@@ -502,7 +561,15 @@
       }
       function updateFreshness() {
         const label=$('#mapFreshness');if(!label)return;
-        if(state.trip.provider!=='amap'){label.textContent=state.trip.provider==='unavailable'?'服务待接入':'演示数据';return;}
+        if(state.trip.provider!=='amap'){
+          if(state.trip.provider==='demo'&&state.trip.weatherSource==='open-meteo'){
+            const fetched=Date.parse(state.trip.weatherFetchedAt||''),age=Number.isFinite(fetched)?Math.max(0,Math.floor((Date.now()-fetched)/1000)):null;
+            label.textContent=`演示地图 · 天气${age===null?'查询中':age<60?`${age}s`:`${Math.floor(age/60)}m`}`;
+            label.title=`地图、景点和路线是演示数据。天气来源 Open-Meteo；${state.trip.weatherReportTime?`天气时点 ${state.trip.weatherReportTime}`:'查询时间未知'}。`;
+          }else if(state.trip.provider==='demo'&&state.trip.weatherRefreshError){label.textContent='演示地图 · 演示天气';label.title=`Open-Meteo 天气查询失败：${state.trip.weatherRefreshError}`;}
+          else label.textContent=state.trip.provider==='unavailable'?'服务待接入':'演示数据';
+          return;
+        }
         const ageLabel=value=>{
           const fetched=Date.parse(value||'');if(!Number.isFinite(fetched))return '待查';
           const age=Math.max(0,Math.floor((Date.now()-fetched)/1000));return age<60?`${age}s`:`${Math.floor(age/60)}m`;
@@ -535,8 +602,11 @@
         const forecast=(state.trip.forecasts||[]).flatMap(item=>item.casts||[]).find(item=>item.date===addDays($('#startDate').value,state.day));
         $('#weatherDesc').textContent=forecast?`${forecast.dayweather||'天气预报'} · 第 ${state.day+1} 天`:state.trip.weather||'天气服务待接入';
         $('#weatherTemp').textContent=forecast?`${forecast.nighttemp||'--'}° / ${forecast.daytemp||'--'}°`:state.trip.temp||'--°';
-        $('#weatherMeta').textContent=forecast?`天气报告 ${state.trip.weatherReportTime||'时间未知'}　|　${forecast.daywind||''} ${forecast.daypower||''}`.trim():state.trip.meta||'出发前请查看当地天气';
-        $('#weatherFeel').textContent=state.trip.provider==='unavailable'?'天气待查询':state.trip.provider==='amap'?'天气数据':'体感舒适';
+        const weatherTimeLabel=state.trip.weatherSource==='open-meteo'?'天气时点':'天气报告';
+        $('#weatherMeta').textContent=forecast?`${weatherTimeLabel} ${state.trip.weatherReportTime||'时间未知'}　|　${forecast.daywind||''} ${forecast.daypower||''}`.trim():state.trip.meta||'出发前请查看当地天气';
+        $('#weatherFeel').textContent=state.trip.provider==='unavailable'?'天气待查询':state.trip.weatherSource==='open-meteo'?'Open-Meteo天气':state.trip.provider==='amap'?'高德天气':'演示天气';
+        $('#weatherAttribution').hidden=state.trip.weatherSource!=='open-meteo';
+        $('#refreshData').title=state.trip.provider==='demo'?'刷新 Open-Meteo 天气；路线和地图仍为演示数据':'刷新路线和天气';
         $('#hotelModalSub').textContent=`${state.city} · ${fmtDate($('#startDate').value,{month:'long',day:'numeric'})} 入住 · ${tripNights()} 晚`;
         $('#hotelHeading').textContent=state.trip.provider==='unavailable'?'住宿服务待接入':'附近住宿';
         if(state.trip.provider==='amap'||state.trip.provider==='unavailable'){
@@ -560,7 +630,7 @@
         $('.day-stats').style.display=activeView==='favorites'?'none':'flex';
         const dSpots=allSpots().filter(s=>s.day===state.day);
         const planDay=state.trip.days&&state.trip.days.find(day=>day.index===state.day);
-        if(state.trip.provider==='amap'){
+        if(state.trip.provider==='amap'||state.trip.provider==='demo'){
           const steps=planDay?.estimatedSteps||0, hours=((planDay?.estimatedOutdoorMinutes||0)/60).toFixed(1);
           const warning=easyPlan()&&steps>10000?'<span style="color:#a65d35">步数超出 1 万步目标，请减少景点</span>':easyPlan()&&Number(hours)>8?'<span style="color:#a65d35">户外时长超出 8 小时目标，请减少景点</span>':'';
           $('#dayStats').innerHTML=`<span>⌁ <b>${dSpots.length} 个停留点</b></span><i class="divider"></i><span>⌖ <b>约 ${(steps/1000).toFixed(1)} 千步</b></span><i class="divider"></i><span>◷ <b>约 ${hours} 小时</b></span><span style="margin-left:auto;color:#8f9a94">${easyPlan()?`约 ${(Math.max(0,(planDay?.freeTimeMinutes||0)/60)).toFixed(1)} 小时自由时间`:'未安排休息'}</span>${warning}`;
@@ -576,6 +646,7 @@
         $('#dayStats').innerHTML=`<span>⌁ <b>${dSpots.length} 个停留点</b></span><i class="divider"></i><span>⌖ <b>${(sumSteps/1000).toFixed(1)} 千步</b></span><i class="divider"></i><span>◷ <b>${activeHours} 小时</b></span><span style="margin-left:auto;color:#8f9a94">${freeHours}</span>`;
       }
       function shiftedTime(time, minutes) { const [h,m]=time.split(':').map(Number); let total=h*60+m+minutes; total=(total+1440)%1440; return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`; }
+      function clockAt(minutes) { return shiftedTime('00:00',Math.round(Number(minutes)||0)); }
       function minutesOfClock(value) { const [h,m]=String(value||'00:00').split(':').map(Number);return (h||0)*60+(m||0); }
       function applyRouteSchedule(located,results,transport) {
         if(!located.length)return;
@@ -583,7 +654,7 @@
         const firstPending=replanActive?located.findIndex(spot=>!checked.has(keyFor(spot))):-1;
         const anchor=firstPending>0?located[firstPending-1]:null;
         const anchorStamp=anchor&&checkinTimes[keyFor(anchor)]?new Date(checkinTimes[keyFor(anchor)]):null;
-        let minute=anchor?(anchorStamp&&!Number.isNaN(anchorStamp.valueOf())?anchorStamp.getHours()*60+anchorStamp.getMinutes()+5:minutesOfClock(anchor.arrive)+(Number(anchor.duration)||0)+5):minutesOfClock(located[0].baseArrive||located[0].arrive);
+        let minute=anchor?(anchorStamp&&!Number.isNaN(anchorStamp.valueOf())?chinaMinuteAt(anchorStamp)+5:minutesOfClock(anchor.arrive)+(Number(anchor.duration)||0)+5):minutesOfClock(located[0].baseArrive||located[0].arrive);
         if(replanActive&&firstPending===0&&Number.isFinite(Number(state.trip.replannedStartMinute)))minute=Number(state.trip.replannedStartMinute);
         let travelMinutes=0,transferWalkMeters=0,internalWalkMeters=0,dwellMinutes=0;
         for(let i=0;i<located.length;i++){
@@ -649,7 +720,7 @@
           const previous=nextSpots.at(-1),distance=previous?estimatedLegDistanceMeters(previous,spot):0,travel=previous?estimatedLegMinutes(previous,spot,state.transport):0;
           const walked=state.transport==='walk'?distance:state.transport==='transit'?Math.min(distance,Math.max(250,distance*.3)):previous?250:0;
           const previousStamp=previous&&checkinTimes[keyFor(previous)]?new Date(checkinTimes[keyFor(previous)]):null;
-          const previousMinute=previous?(previousStamp&&!Number.isNaN(previousStamp.valueOf())?previousStamp.getHours()*60+previousStamp.getMinutes()+5:minutesOfClock(previous.arrive)+(Number(previous.duration)||0)):9*60;
+          const previousMinute=previous?(previousStamp&&!Number.isNaN(previousStamp.valueOf())?chinaMinuteAt(previousStamp)+5:minutesOfClock(previous.arrive)+(Number(previous.duration)||0)):9*60;
           const lunchMinutes=easyPlan()&&nextSpots.length===2&&previous?Math.max(0,Number(previous.breakAfterMinutes)||60):0;if(lunchMinutes)previous.breakAfterMinutes=lunchMinutes;
           source.arrive=clockAt(previousMinute+travel+lunchMinutes);source.baseArrive=source.arrive;source.baseTravelMinutes=previous?travel:0;source.plannedWaitBeforeMinutes=0;source.replanOrder=nextSpots.length;
           targetWalkMeters+=internalWalkEstimate(spot)+walked;targetOutdoor+=visitDurationMinutes(spot)+travel;
@@ -671,7 +742,7 @@
         const completed=totals().done;
         const paceLabel=easyPlan()?'舒服自由':'特种兵';
         $('#itinerarySub').textContent=activeView==='favorites'?`已收藏 ${list.length} 个景点，点景点可回到行程定位`:state.trip.provider==='amap'?`${paceLabel} · ${state.trip.hasBusinessHours?'营业时间参考地图 POI，出发前核验':'景点开放时间未返回'} · 行程时长为路线估算`:state.trip.provider==='unavailable'?'配置地图服务后可获取真实景点并生成路线':`${paceLabel} · 演示行程，按已完成情况调整`;
-        if(!list.length){$('#timeline').innerHTML=`<div style="padding:26px 4px;color:#87938c;font-size:12px;line-height:1.7">${activeView==='favorites'?'还没有收藏景点。在行程列表点「收藏」即可保存。':'还没有可用的景点行程。配置高德 Web 服务 Key 后，输入目的地并重新规划即可查询当地景点。'}</div>`;$('#progressText').textContent=activeView==='favorites'?'收藏夹为空':'等待真实景点数据';return;}
+        if(!list.length){const emptyText=activeView==='favorites'?'还没有收藏景点。在行程列表点「收藏」即可保存。':state.trip.provider==='demo'?'这一天没有排入演示景点；可调整旅行日期或切换旅行节奏后重新规划。':'还没有可用的景点行程。配置高德 Web 服务 Key 后，输入目的地并重新规划即可查询当地景点。';$('#timeline').innerHTML=`<div style="padding:26px 4px;color:#87938c;font-size:12px;line-height:1.7">${emptyText}</div>`;$('#progressText').textContent=activeView==='favorites'?'收藏夹为空':state.trip.provider==='demo'?'当天暂无演示景点':'等待真实景点数据';return;}
         const eventMarkup=list.map((s,idx)=>{
           const key=keyFor(s), done=checked.has(key);
           let time=s.arrive;
@@ -696,7 +767,7 @@
         const freeMinutes=Number(planDay?.freeTimeMinutes)||0,lastStop=list.at(-1);
         const freeStart=lastStop?shiftedTime(lastStop.arrive,visitDurationMinutes(lastStop)+(state.replanOffset||0)):'00:00';
         const freeEnd=shiftedTime(freeStart,freeMinutes);
-        const restMarkup=activeView==='trip'&&state.trip.provider==='amap'&&easyPlan()&&lastStop&&freeMinutes>=45?`<div class="rest-block"><span class="rest-time">${esc(freeStart)}<br>– ${esc(freeEnd)}</span><span class="rest-marker" aria-hidden="true">☕</span><div class="rest-content"><strong>自由休息与娱乐 · 约 ${(freeMinutes/60).toFixed(1)} 小时</strong><small>可安排午餐、咖啡、回酒店休息或附近慢逛；这是预留时间，不是预约项目。</small></div></div>`:'';
+        const restMarkup=activeView==='trip'&&(state.trip.provider==='amap'||state.trip.provider==='demo')&&easyPlan()&&lastStop&&freeMinutes>=45?`<div class="rest-block"><span class="rest-time">${esc(freeStart)}<br>– ${esc(freeEnd)}</span><span class="rest-marker" aria-hidden="true">☕</span><div class="rest-content"><strong>自由休息与娱乐 · 约 ${(freeMinutes/60).toFixed(1)} 小时</strong><small>可安排午餐、咖啡、回酒店休息或附近慢逛；这是预留时间，不是预约项目。</small></div></div>`:'';
         $('#timeline').innerHTML=eventMarkup+restMarkup;
         $$('[data-check]').forEach(b=>b.addEventListener('click',()=>toggleCheck(Number(b.dataset.check))));
         $$('[data-favorite]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const spot=allSpots()[Number(b.dataset.favorite)];const key=keyFor(spot);if(favorites.has(key)){favorites.delete(key);toast(`已从收藏移除「${spot.name}」`);}else{favorites.add(key);toast(`已收藏「${spot.name}」`);}render();}));
@@ -843,12 +914,13 @@
         trip.weatherRefreshAttemptAt=new Date().toISOString();
         weatherRefreshPromise=(async()=>{
           try{
-            if(!trip.adcode)throw new Error('当前目的地没有天气行政区划代码');
-            const response=await fetch(`/api/weather?adcode=${encodeURIComponent(trip.adcode)}`),data=await response.json().catch(()=>({}));
+            const weatherUrl=trip.provider==='demo'&&Array.isArray(trip.coordinates)?`/api/weather?city=${encodeURIComponent(state.city)}`:trip.adcode?`/api/weather?adcode=${encodeURIComponent(trip.adcode)}`:'';
+            if(!weatherUrl)throw new Error('当前目的地没有可用的天气坐标');
+            const response=await fetch(weatherUrl),data=await response.json().catch(()=>({}));
             if(!response.ok)throw new Error(data.error?.message||'天气刷新暂不可用');
             if(state.trip!==trip)return {updated:false,error:'行程已更改'};
-            trip.forecasts=data.forecasts||trip.forecasts||[];trip.weatherReportTime=data.reportTime||null;trip.weatherFetchedAt=data.fetchedAt||new Date().toISOString();trip.weatherRefreshError=null;
-            if(data.live){trip.weather=data.live.weather||trip.weather;trip.temp=Number.isFinite(data.live.temperatureC)?`${data.live.temperatureC}°`:trip.temp;trip.meta=`天气报告 ${data.reportTime||'时间未知'}　|　${data.live.windDirection||'风向未知'} ${data.live.windPower||'风力未知'}`;}
+            trip.weatherSource=data.source||'amap';trip.forecasts=data.forecasts||trip.forecasts||[];trip.weatherReportTime=data.reportTime||null;trip.weatherFetchedAt=data.fetchedAt||new Date().toISOString();trip.weatherRefreshError=null;
+            if(data.live){trip.weather=data.live.weather||trip.weather;trip.temp=Number.isFinite(data.live.temperatureC)?`${Math.round(data.live.temperatureC)}°`:trip.temp;trip.meta=data.source==='open-meteo'?`Open-Meteo · ${data.live.windDirection||'风向未知'} ${Number.isFinite(data.live.windSpeedKmh)?`${Math.round(data.live.windSpeedKmh)} km/h`:''} · CC BY 4.0`:`天气报告 ${data.reportTime||'时间未知'}　|　${data.live.windDirection||'风向未知'} ${data.live.windPower||'风力未知'}`;}
             renderHeading();return {updated:true,error:''};
           }catch(error){
             trip.weatherRefreshError=error.message||'天气刷新暂不可用';return {updated:false,error:trip.weatherRefreshError};
@@ -860,15 +932,25 @@
           if(state.trip===trip){updateFreshness();save();}
         }
       }
+      function startDemoWeatherRefresh(trip) {
+        if(!Array.isArray(trip.coordinates))return;
+        void refreshWeatherData(trip).then(result=>{if(state.trip===trip){render();if(!result.updated)updateFreshness();}});
+      }
       async function maybeAutoRefreshWeather() {
-        if(document.visibilityState==='hidden'||state.trip.provider!=='amap'||!state.trip.adcode||weatherRefreshPromise)return;
+        const hasDemoWeather=state.trip.provider==='demo'&&Array.isArray(state.trip.coordinates);
+        if(document.visibilityState==='hidden'||(state.trip.provider!=='amap'&&!hasDemoWeather)||(!state.trip.adcode&&!hasDemoWeather)||weatherRefreshPromise)return;
         const trip=state.trip,lastValue=trip.weatherRefreshAttemptAt||trip.weatherFetchedAt||'';
         const last=Date.parse(lastValue);
         if(Number.isFinite(last)&&Date.now()-last<WEATHER_AUTO_REFRESH_MS)return;
         await refreshWeatherData(trip);
       }
       async function refreshLiveData() {
-        if(state.trip.provider!=='amap'){toast('当前是本地演示数据；配置高德服务后才能刷新路线和天气。');return;}
+        if(state.trip.provider==='demo'){
+          const button=$('#refreshData'),trip=state.trip;button.disabled=true;button.textContent='…';
+          const weather=await refreshWeatherData(trip);button.disabled=false;button.textContent='↻';
+          if(state.trip!==trip)return;render();toast(weather.updated?'天气已更新；景点、路线和地图仍为演示数据':`天气未更新：${weather.error||'请稍后重试'}`);return;
+        }
+        if(state.trip.provider!=='amap'){toast('当前没有可刷新的实时服务。');return;}
         const button=$('#refreshData'),trip=state.trip;button.disabled=true;button.textContent='…';
         const routeReady=orderedDaySpots(state.day).filter(spot=>spot.location).length>1;
         if(routeReady){routeRequestNumber++;routeRequestKey='';renderMap();}
@@ -980,6 +1062,30 @@
         $('#sortValue').textContent=`${state.sort==='value'?'按性价比':state.sort==='time'?'按时间':'按预算'}排序⌄`;
       }
       function render() { renderHeading();renderDays();renderStats();renderTimeline();renderMap();renderHotelCard();renderBudget();sortTransportOptions();$$('[data-pace]').forEach(b=>{const active=b.dataset.pace===state.pace;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$$('[data-transport]').forEach(b=>b.classList.toggle('active',b.dataset.transport===state.transport));save(); }
+      function exportTripRecord() {
+        const csvCell=value=>{let text=String(value??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(text))text=`'${text}`;return `"${text.replace(/"/g,'""')}"`;};
+        const source=state.trip.provider==='amap'?'高德实时数据':state.trip.provider==='demo'?'静态演示数据':'实时服务未接入';
+        const rows=[
+          ['行迹旅程记录'],
+          ['目的地',state.city],
+          ['日期',$('#startDate').value,$('#endDate').value],
+          ['节奏',easyPlan()?'舒服自由':'特种兵'],
+          ['出行方式',state.transport==='walk'?'步行':state.transport==='transit'?'公共交通':'打车'],
+          ['景点数据来源',source],
+          ['预算摘要',$('#budgetTotal').textContent],
+          ['住宿参考',$('#hotelName').textContent,$('#hotelPrice').textContent],
+          [],
+          ['景点','日期','计划到达','预计游玩分钟','完成状态','打卡时间','旅途备注','地址参考','费用参考','收藏']
+        ];
+        for(const spot of allSpots()){
+          const key=keyFor(spot);
+          rows.push([spot.name,addDays($('#startDate').value,spot.day),spot.arrive,visitDurationMinutes(spot),checked.has(key)?'已完成':'未完成',checkinTimes[key]?formatCheckin(checkinTimes[key]):'',notes[key]||'',spot.address||spot.lat||'',state.trip.provider==='demo'?(spot.fee??''):(spot.poiCostReference??''),favorites.has(key)?'是':'否']);
+        }
+        const csv='\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+        const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+        const safeCity=String(state.city||'旅程').replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'-');
+        link.href=url;link.download=`xingji-${safeCity}-${$('#startDate').value}.csv`;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('已导出本次行程和打卡记录');
+      }
       function toggleCheck(i) {
         const spot=allSpots()[i],key=keyFor(spot);
         if(checked.has(key)){checked.delete(key);delete checkinTimes[key];toast(`已取消「${spot.name}」打卡`);}
@@ -998,11 +1104,11 @@
         const remaining=lastDone?[...pending.filter(spot=>active.findIndex(item=>item.index===spot.index)>lastDonePosition),...pending.filter(spot=>active.findIndex(item=>item.index===spot.index)<=lastDonePosition)]:pending;
         const ordered=[...completed,...remaining];
         ordered.forEach((spot,index)=>{const source=state.trip.spots[spot.index];if(source){if(!source.baseArrive)source.baseArrive=source.arrive;source.replanOrder=index;}});
-        const plannedDate=addDays($('#startDate').value,state.day),now=new Date(),nowMinute=now.getHours()*60+now.getMinutes();
+        const plannedDate=addDays($('#startDate').value,state.day),now=new Date(),nowMinute=chinaMinuteAt(now);
         let startMinute;
         if(lastDone){
           const stamp=checkinTimes[keyFor(lastDone)],actual=stamp?new Date(stamp):null;
-          if(actual&&!Number.isNaN(actual.valueOf())&&(actual.toISOString().slice(0,10)===plannedDate||plannedDate<=dateISO(0)))startMinute=actual.getHours()*60+actual.getMinutes()+5;
+          if(actual&&!Number.isNaN(actual.valueOf())&&(chinaDateISO(actual)===plannedDate||plannedDate<=dateISO(0)))startMinute=chinaMinuteAt(actual)+5;
           else startMinute=minutesOfClock(lastDone.arrive)+(Number(lastDone.duration)||0)+5;
           if(plannedDate<=dateISO(0))startMinute=Math.max(startMinute,nowMinute+10);
         }else{
@@ -1043,7 +1149,7 @@
         if(plannedDate!==dateISO(0))return;
         const pending=orderedDaySpots(state.day).find(spot=>!checked.has(keyFor(spot)));
         if(!pending)return;
-        const now=new Date(),nowMinute=now.getHours()*60+now.getMinutes();
+        const now=new Date(),nowMinute=chinaMinuteAt(now);
         if(nowMinute<minutesOfClock(pending.arrive)+15)return;
         const key=`${plannedDate}:${state.day}:${pending.index}`;
         if(state.trip.autoReplannedStop===key)return;
@@ -1079,11 +1185,11 @@
             $('#providerNotice').lastElementChild.innerHTML=`<strong>已获取高德景点与天气数据</strong> · ${esc((result.warnings||[])[0]||'景点开放情况请出发前核实。')} 路线和天气更新时间以高德数据为准。`;
           }else{
             const error=await response.json().catch(()=>({}));
-            if(known){state.city=known;state.trip=destinationData[known];state.hotelIndex=-1;$('#providerNotice').lastElementChild.innerHTML='<strong>当前显示演示行程</strong> · 高德服务未配置或暂不可用，景点、地图、天气和价格并非实时数据。';}
-            else {state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',title:`${city}，等待接入景点数据`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};$('#providerNotice').lastElementChild.innerHTML=`<strong>无法生成 ${esc(city)} 的真实行程</strong> · 请在 Vercel 环境变量中配置高德 Web 服务 Key，然后重新规划。`;}
+            if(known){state.city=known;state.trip=buildDemoTrip(known,requestedDays,startValue);state.hotelIndex=-1;startDemoWeatherRefresh(state.trip);$('#providerNotice').lastElementChild.innerHTML=error.error?.code==='provider_not_configured'?amapSetupMessage():'<strong>当前显示演示行程</strong> · 景点、路线、地图和价格为演示数据；天气会尝试从 Open-Meteo 获取。';}
+            else {state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',title:`${city}，等待接入景点数据`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};$('#providerNotice').lastElementChild.innerHTML=error.error?.code==='provider_not_configured'?amapSetupMessage():`<strong>无法生成 ${esc(city)} 的真实行程</strong> · ${esc(error.error?.message||'地图服务暂时不可用，请稍后重试。')}`;}
           }
         }catch(error){
-          if(known){state.city=known;state.trip=destinationData[known];state.hotelIndex=-1;$('#providerNotice').lastElementChild.innerHTML='<strong>当前显示演示行程</strong> · 实时景点服务暂不可用，地图、天气与价格为演示数据。';}
+          if(known){state.city=known;state.trip=buildDemoTrip(known,requestedDays,startValue);state.hotelIndex=-1;startDemoWeatherRefresh(state.trip);$('#providerNotice').lastElementChild.innerHTML='<strong>当前显示演示行程</strong> · 景点、路线、地图和价格为演示数据；天气会尝试从 Open-Meteo 获取。';}
           else{state.city=city;state.hotelIndex=-1;state.trip={provider:'unavailable',title:`${city}，暂时无法获取景点`,map:`${city} · 地图服务待配置`,weather:'天气服务待接入',temp:'--°',meta:'没有请求到实时天气',hotel:'住宿服务待接入',hotelMeta:'暂无库存与价格',hotelPrice:0,spots:[]};$('#providerNotice').lastElementChild.innerHTML=`<strong>暂时无法生成 ${esc(city)} 的行程</strong> · ${(error.message||'请检查高德数据服务配置。')}`;}
         }
         state.day=0;
@@ -1096,9 +1202,10 @@
         toast(state.trip.provider==='amap'?`已获取 ${city} 的真实景点候选，时长与距离为估算`:state.trip.provider==='unavailable'?`等待 ${city} 的实时数据服务`:`当前显示 ${city} 演示行程`);
       }
       $('#tripForm').addEventListener('submit',e=>{e.preventDefault();applyPlan();});
-      $$('.pace-select [data-pace]').forEach(b=>b.addEventListener('click',()=>{state.pace=b.dataset.pace;if(state.trip.provider==='amap'){activeView='trip';$$('.nav button').forEach(button=>button.classList.toggle('active',button.dataset.nav==='行程'));$('.itinerary h2').textContent='旅程安排';applyPlan();}else render();toast(state.pace==='easy'?'已切换舒服自由：每天步行不超过 1 万步，户外不超过 8 小时':'已切换特种兵：压缩转场，尽可能覆盖更多景点');}));
-      $$('.transport-tabs [data-transport]').forEach(b=>b.addEventListener('click',()=>{state.transport=b.dataset.transport;if(state.trip.provider==='unavailable'){toast('配置地图服务后才能查询当地出行路线。');renderMap();return;}const copy={walk:['步行串联 · 轻松看湖','步行 1 小时 35 分'],transit:['公共交通 · 少走一段路','地铁与步行约 55 分钟'],taxi:['打车接驳 · 节省体力','车程约 28 分钟，费用按路况估算']}[state.transport];$('#transportHeadline').textContent=state.trip.provider==='amap'?`${copy[0]} · 路线查询中`:copy[0];$('#transportSub').textContent=`约 ${$('#mapRouteDistance').textContent} 公里　·　${state.trip.provider==='amap'?'路线估算，等待高德服务':copy[1]}`;renderMap();renderBudget();save();}));
+      $$('.pace-select [data-pace]').forEach(b=>b.addEventListener('click',()=>{state.pace=b.dataset.pace;if(state.trip.provider==='amap'||state.trip.provider==='demo'){activeView='trip';$$('.nav button').forEach(button=>button.classList.toggle('active',button.dataset.nav==='行程'));$('.itinerary h2').textContent='旅程安排';applyPlan();}else render();toast(state.pace==='easy'?'已切换舒服自由：每天步行不超过 1 万步，户外不超过 8 小时':'已切换特种兵：压缩转场，尽可能覆盖更多景点');}));
+      $$('.transport-tabs [data-transport]').forEach(b=>b.addEventListener('click',()=>{state.transport=b.dataset.transport;if(state.trip.provider==='unavailable'){toast('配置地图服务后才能查询当地出行路线。');renderMap();return;}if(state.trip.provider==='demo'){applyPlan();return;}const copy={walk:['步行串联 · 轻松看湖','步行 1 小时 35 分'],transit:['公共交通 · 少走一段路','地铁与步行约 55 分钟'],taxi:['打车接驳 · 节省体力','车程约 28 分钟，费用按路况估算']}[state.transport];$('#transportHeadline').textContent=state.trip.provider==='amap'?`${copy[0]} · 路线查询中`:copy[0];$('#transportSub').textContent=`约 ${$('#mapRouteDistance').textContent} 公里　·　${state.trip.provider==='amap'?'路线估算，等待高德服务':copy[1]}`;renderMap();renderBudget();save();}));
       $('#replanBtn').addEventListener('click',()=>replanRemaining(false));
+      $('#exportBtn').addEventListener('click',exportTripRecord);
       $('#resetBtn').addEventListener('click',()=>{checked.clear();checkinTimes={};notes={};state.replanOffset=0;state.trip.replannedDay=null;state.trip.replannedAt=null;state.trip.replannedStartMinute=null;state.trip.autoReplannedStop=null;delete state.trip.replannedDayStats;render();toast('已清除本地打卡与旅途备注，当前行程和收藏已保留');});
       $('#sortValue').addEventListener('click',()=>{state.sort=state.sort==='value'?'time':state.sort==='time'?'budget':'value';sortTransportOptions();renderBudget();toast(state.trip.provider==='amap'?'已按当前排序规则调整出行方式':state.trip.provider==='unavailable'?'当前目的地暂无交通路线和报价数据':`演示交通方式已按${state.sort==='value'?'性价比':state.sort==='time'?'时间':'预算'}排序`);});
       $('#zoomIn').addEventListener('click',()=>{if(state.trip.provider==='amap'&&liveMap){liveMap.zoomIn();return;}state.zoom=Math.min(1.16,state.zoom+.04);renderMap();});
@@ -1107,15 +1214,16 @@
       $$('.nav button').forEach(b=>b.addEventListener('click',()=>{$$('.nav button').forEach(n=>n.classList.remove('active'));b.classList.add('active');if(b.dataset.nav==='收藏'){activeView='favorites';$('.itinerary h2').textContent='收藏的景点';render();document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'});}else{activeView='trip';$('.itinerary h2').textContent='旅程安排';render();if(b.dataset.nav==='旅中')document.querySelector('.workspace').scrollIntoView({behavior:'smooth',block:'start'});else window.scrollTo({top:0,behavior:'smooth'});}}));
       async function hotelResults(query='') {
         const version=++hotelSearchSerial;
+        updateBookingSearchLink(query);
         if(state.trip.provider==='unavailable'){
-          $('#hotelModalNote').textContent='目的地数据服务尚未配置，暂时无法查询当地酒店。';
-          $('#hotelList').innerHTML='<div style="padding:24px;text-align:center;color:#87938c;font-size:12px;line-height:1.8">配置地图服务后，可查询行程附近的酒店地点。房价、空房与预订还需酒店供应商接口。</div>';
+          $('#hotelModalNote').textContent='地图地点服务尚未配置；Booking.com 会在新页面按当前目的地和日期查询房价、房态与可订条件。';
+          $('#hotelList').innerHTML='<div style="padding:24px;text-align:center;color:#87938c;font-size:12px;line-height:1.8">附近酒店地点列表需要地图服务。你仍可使用上方链接查看实时住宿结果。</div>';
           return;
         }
         if(state.trip.provider==='amap'){
           const first=allSpots().find(spot=>spot.day===state.day&&spot.location&&Number.isFinite(Number(spot.location.lng))&&Number.isFinite(Number(spot.location.lat)));
           if(!first){$('#hotelList').innerHTML='<div style="padding:24px;text-align:center;color:#87938c;font-size:12px">今天的行程没有可用坐标，无法按路线搜索附近酒店。</div>';return;}
-          $('#hotelModalNote').textContent='按当日首个景点周边 3 公里查询高德酒店地点；不含房价、空房、取消政策或预订能力。';
+          $('#hotelModalNote').textContent='下方列表是高德酒店地点参考，不含房价或房态；上方链接会按当前目的地和日期打开 Booking.com。';
           $('#hotelList').innerHTML='<div style="padding:24px;text-align:center;color:#87938c;font-size:12px">正在查询附近酒店…</div>';
           liveHotelResults=[];
           const keyword=query.trim()?`${query.trim()} 酒店`:'酒店';
@@ -1137,12 +1245,12 @@
           return;
         }
         if(state.city!=='杭州'){$('#hotelModalNote').textContent='演示模式没有该城市的酒店清单；正式搜索需要接入地图地点或酒店供应商。';$('#hotelList').innerHTML='<div style="padding:24px;text-align:center;color:#87938c;font-size:12px;line-height:1.8">该目的地没有酒店演示清单。接入酒店供应商后，才能查询当地实时房价、空房和取消条件。</div>';return;}
-        $('#hotelModalNote').textContent='以下酒店和价格是演示数据，不代表实时房价或可订状态。';
+        $('#hotelModalNote').textContent='以下酒店名称和价格是演示数据，不代表实时房价或可订状态；上方链接可查询当前住宿结果。';
         const list=hotels.filter(h=>`${h.name}${h.area}`.toLowerCase().includes(query.toLowerCase()));
         $('#hotelList').innerHTML=list.length?list.map(h=>`<button class="hotel-option" type="button" data-hotel="${hotels.indexOf(h)}"><span class="hotel-thumb" aria-hidden="true"></span><span><strong>${h.name}</strong><small>${h.area}　·　★ ${h.score}　·　演示结果</small></span><span class="hotel-price">¥${h.price}<small>/ 晚</small></span></button>`).join(''):'<div style="padding:24px;text-align:center;color:#87938c;font-size:12px">没有找到符合条件的演示酒店</div>';
         $$('[data-hotel]').forEach(button=>button.addEventListener('click',()=>{const hotel=hotels[Number(button.dataset.hotel)];state.hotelIndex=Number(button.dataset.hotel);$('#hotelName').textContent=hotel.name;$('#hotelMeta').textContent=`${hotel.area.split(' · ')[0]}　·　评分 ${hotel.score}`;$('#hotelPrice').textContent=`¥ ${hotel.price}`;$('#hotelModal').classList.remove('open');renderBudget();save();toast(`已选择演示酒店 ${hotel.name}，价格仅供交互参考`);}));
       }
-      $('#hotelSearch').addEventListener('click',()=>{$('#hotelQuery').value='';hotelResults();$('#hotelModal').classList.add('open');$('#hotelQuery').focus();});
+      $('#hotelSearch').addEventListener('click',()=>{$('#hotelQuery').value='';updateBookingSearchLink();hotelResults();$('#hotelModal').classList.add('open');$('#hotelQuery').focus();});
       $('#closeModal').addEventListener('click',()=>$('#hotelModal').classList.remove('open'));
       $('#hotelModal').addEventListener('click',e=>{if(e.target.id==='hotelModal')e.currentTarget.classList.remove('open');});
       $('#hotelQueryBtn').addEventListener('click',()=>hotelResults($('#hotelQuery').value.trim()));
@@ -1150,15 +1258,16 @@
       $('#closeNote').addEventListener('click',()=>$('#noteModal').classList.remove('open'));
       $('#noteModal').addEventListener('click',e=>{if(e.target.id==='noteModal')e.currentTarget.classList.remove('open');});
       $('#saveNote').addEventListener('click',()=>{if(noteTarget===null)return;const spot=allSpots()[noteTarget];notes[keyFor(spot)]=$('#noteText').value.trim();save();$('#noteModal').classList.remove('open');renderTimeline();toast('旅途记录已保存');});
-      $('#startDate').addEventListener('change',()=>{if($('#endDate').value<$('#startDate').value)$('#endDate').value=$('#startDate').value;state.replanOffset=0;if(tripReady&&state.trip.provider==='amap')applyPlan();else render();});
-      $('#endDate').addEventListener('change',()=>{if($('#endDate').value<$('#startDate').value)$('#startDate').value=$('#endDate').value;state.replanOffset=0;if(tripReady&&state.trip.provider==='amap')applyPlan();else render();});
+      $('#startDate').addEventListener('change',()=>{if($('#endDate').value<$('#startDate').value)$('#endDate').value=$('#startDate').value;state.replanOffset=0;if(tripReady&&(state.trip.provider==='amap'||state.trip.provider==='demo'))applyPlan();else render();});
+      $('#endDate').addEventListener('change',()=>{if($('#endDate').value<$('#startDate').value)$('#startDate').value=$('#endDate').value;state.replanOffset=0;if(tripReady&&(state.trip.provider==='amap'||state.trip.provider==='demo'))applyPlan();else render();});
       $('#destination').addEventListener('input',()=>{$('#destination').setCustomValidity('');save();});
       ['hotelBudget','dailyBudget','localTransportBudget'].forEach(id=>$('#'+id).addEventListener('input',()=>{renderBudget();save();}));
       $('#refreshData').addEventListener('click',refreshLiveData);
       $('#trafficToggle').addEventListener('click',toggleTrafficLayer);
-      function tick() { $('#clock').textContent=new Intl.DateTimeFormat('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());updateFreshness();maybeAutoReplanMissedStop();void maybeAutoRefreshWeather(); }
+      function tick() { $('#clock').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());updateFreshness();maybeAutoReplanMissedStop();void maybeAutoRefreshWeather(); }
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void maybeAutoRefreshWeather();});
       tick();setInterval(tick,1000);render();initializeAmap();
+      if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('/service-worker.js').catch(()=>{});
     </script>
   </body>
 </html>
